@@ -1,0 +1,11 @@
+slam_toolbox:
+  ros__parameters:
+    mode: localization
+    map_file_name: /home/vaibhav/ros2_ws/src/wheeled_robot/config/Map
+    map_start_at_dock: true
+    use_sim_time: true
+    mode: mapping
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    scan_topic: /scan

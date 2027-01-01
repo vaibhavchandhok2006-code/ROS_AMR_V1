@@ -1,0 +1,177 @@
+<?xml version="1.0"?>
+<robot name="wheeled_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:property name="body_l" value="0.40"/>
+  <xacro:property name="body_w" value="0.25"/>
+  <xacro:property name="body_h" value="0.08"/>
+  <xacro:property name="body_m" value="4.0"/>
+  <xacro:property name="wheel_r" value="0.05"/>
+  <xacro:property name="wheel_t" value="0.04"/>
+  <xacro:property name="wheel_m" value="0.3"/>
+  <xacro:property name="wheel_x" value="-0.05"/>
+  <xacro:property name="wheel_y" value="0.15"/>
+  <xacro:property name="wheel_z" value="-0.02"/>
+  <xacro:property name="caster_r" value="0.03"/>
+  <xacro:property name="caster_x" value="0.17"/>
+  <xacro:property name="caster_z" value="${wheel_z - wheel_r + caster_r}"/>
+
+  <material name="blue"><color rgba="0 0 0.8 1"/></material>
+  <material name="black"><color rgba="0.1 0.1 0.1 1"/></material>
+  <material name="grey"><color rgba="0.6 0.6 0.6 1"/></material>
+
+  
+
+<link name="base_link"/>
+
+<joint name="base_link_to_body" type="fixed">
+  <parent link="base_link"/>
+  <child link="body"/>
+  <origin xyz="0 0 0" rpy="0 0 0"/>
+</joint>
+
+  <link name="body">
+    <visual>
+      <geometry><box size="${body_l} ${body_w} ${body_h}"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <geometry><box size="${body_l} ${body_w} ${body_h}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="${body_m}"/>
+      <inertia ixx="${body_m/12*(body_w*body_w + body_h*body_h)}" ixy="0" ixz="0"
+               iyy="${body_m/12*(body_l*body_l + body_h*body_h)}" iyz="0"
+               izz="${body_m/12*(body_l*body_l + body_w*body_w)}"/>
+    </inertial>
+  </link>
+
+  <xacro:macro name="wheel" params="name y roll axis_z">
+    <link name="${name}_wheel">
+      <visual>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_t}"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_t}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${wheel_m}"/>
+        <inertia ixx="${wheel_m/12*(3*wheel_r*wheel_r + wheel_t*wheel_t)}" ixy="0" ixz="0"
+                 iyy="${wheel_m/12*(3*wheel_r*wheel_r + wheel_t*wheel_t)}" iyz="0"
+                 izz="${wheel_m/2*wheel_r*wheel_r}"/>
+      </inertial>
+    </link>
+    <joint name="body_to_${name}_wheel" type="continuous">
+      <parent link="body"/>
+      <child link="${name}_wheel"/>
+      <origin xyz="${wheel_x} ${y} ${wheel_z}" rpy="${roll} 0 0"/>
+      <axis xyz="0 0 ${axis_z}"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:wheel name="left"  y="${wheel_y}"  roll="-1.5708" axis_z="1"/>
+  <xacro:wheel name="right" y="${-wheel_y}" roll="1.5708"  axis_z="-1"/>
+
+  <link name="front_caster">
+    <visual>
+      <geometry><sphere radius="${caster_r}"/></geometry>
+      <material name="grey"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="${caster_r}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+    </inertial>
+  </link>
+  <joint name="body_to_front_caster" type="fixed">
+    <parent link="body"/>
+    <child link="front_caster"/>
+    <origin xyz="${caster_x} 0 ${caster_z}" rpy="0 0 0"/>
+  </joint>
+
+<xacro:property name="lidar_r" value="0.04"/>
+<xacro:property name="lidar_h" value="0.04"/>
+<xacro:property name="lidar_m" value="0.1"/>
+
+<link name="lidar_link">
+  <visual>
+    <geometry><cylinder radius="${lidar_r}" length="${lidar_h}"/></geometry>
+    <material name="black"/>
+  </visual>
+  <collision>
+    <geometry><cylinder radius="${lidar_r}" length="${lidar_h}"/></geometry>
+  </collision>
+  <inertial>
+    <mass value="${lidar_m}"/>
+    <inertia ixx="${lidar_m/12*(3*lidar_r*lidar_r + lidar_h*lidar_h)}" ixy="0" ixz="0"
+             iyy="${lidar_m/12*(3*lidar_r*lidar_r + lidar_h*lidar_h)}" iyz="0"
+             izz="${lidar_m/2*lidar_r*lidar_r}"/>
+  </inertial>
+</link>
+
+<joint name="lidar_joint" type="fixed">
+  <parent link="body"/>
+  <child link="lidar_link"/>
+  <origin xyz="0 0 ${body_h/2 + lidar_h/2}" rpy="0 0 0"/>
+</joint>
+
+<gazebo reference="lidar_link">
+  <material>Gazebo/Black</material>
+  <sensor type ="ray" name="lidar_sensor">
+    <pose>0 0 0 0 0 0</pose>
+    <visualize>false</visualize>
+    <update_rate>10</update_rate>
+    <ray>
+        <scan>
+            <horizontal>
+                <samples>720</samples>
+                <resolution>1</resolution>
+                <min_angle>-3.14159</min_angle>
+                <max_angle>3.14159</max_angle>
+            </horizontal>
+        </scan>
+        <range>
+            <min>0.1</min>
+            <max>30</max>
+            <resolution>0.01</resolution>
+        </range>
+    </ray>
+    <plugin name="lidar" filename="libgazebo_ros_ray_sensor.so">
+    <ros><remapping>~/out:=scan</remapping></ros>
+<output_type>sensor_msgs/LaserScan</output_type>
+</plugin>
+</sensor>
+</gazebo>
+
+  <gazebo reference="body"><material>Gazebo/Blue</material></gazebo>
+  <gazebo reference="left_wheel"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="right_wheel"><material>Gazebo/Black</material></gazebo>
+  <gazebo reference="front_caster">
+    <material>Gazebo/Grey</material><mu1>0.0</mu1><mu2>0.0</mu2>
+  </gazebo>
+
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware><plugin>gazebo_ros2_control/GazeboSystem</plugin></hardware>
+    <joint name="body_to_left_wheel">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="body_to_right_wheel">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="libgazebo_ros2_control.so" name="gazebo_ros2_control">
+      <ros>
+      <remapping>/diff_drive_base_controller/cmd_vel_unstamped:=/cmd_vel</remapping>
+    </ros>
+      <parameters>$(find wheeled_robot)/config/diff_drive_controller.yaml</parameters>
+    </plugin>
+  </gazebo>
+</robot>

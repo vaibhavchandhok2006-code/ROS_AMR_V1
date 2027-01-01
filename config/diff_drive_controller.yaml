@@ -1,0 +1,22 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_base_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_base_controller:
+  ros__parameters:
+    left_wheel_names: ["body_to_left_wheel"]     # a list – add more for 4WD
+    right_wheel_names: ["body_to_right_wheel"]
+    wheel_separation: 0.3
+    wheels_per_side: 1
+    wheel_radius: 0.05
+    odom_frame_id: odom
+    base_frame_id: base_link
+    use_stamped_vel: false
+    use_sim_time: true

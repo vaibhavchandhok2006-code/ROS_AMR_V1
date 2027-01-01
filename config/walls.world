@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="walls_world">
+
+    <include><uri>model://ground_plane</uri></include>
+    <include><uri>model://sun</uri></include>
+
+    <!-- ===== Outer walls (4 m x 4 m) ===== -->
+    <model name="walls">
+      <static>true</static>
+
+      <link name="wall_north">
+        <pose>0 2 0.25 0 0 0</pose>
+        <collision name="c"><geometry><box><size>4.1 0.1 0.5</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>4.1 0.1 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Bricks</name></script></material>
+        </visual>
+      </link>
+
+      <link name="wall_south">
+        <pose>0 -2 0.25 0 0 0</pose>
+        <collision name="c"><geometry><box><size>4.1 0.1 0.5</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>4.1 0.1 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Bricks</name></script></material>
+        </visual>
+      </link>
+
+      <link name="wall_east">
+        <pose>2 0 0.25 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.1 4.1 0.5</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1 4.1 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Bricks</name></script></material>
+        </visual>
+      </link>
+
+      <link name="wall_west">
+        <pose>-2 0 0.25 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.1 4.1 0.5</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1 4.1 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Bricks</name></script></material>
+        </visual>
+      </link>
+
+      <!-- Short wall sticking out from the south wall (breaks the square shape) -->
+      <link name="wall_stub">
+        <pose>0.5 -1.6 0.25 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.1 0.7 0.5</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.1 0.7 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Bricks</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== Original wooden box ===== -->
+    <model name="obstacle">
+      <static>true</static>
+      <pose>1 1 0.25 0 0 0</pose>
+      <link name="box">
+        <collision name="c"><geometry><box><size>0.4 0.4 0.5</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.4 0.4 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Wood</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== Long thin shelf near the west wall ===== -->
+    <model name="shelf">
+      <static>true</static>
+      <pose>-1.1 0.8 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.15 1.0 0.5</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.15 1.0 0.5</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Grey</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== Round pillar in the south-west corner ===== -->
+    <model name="pillar">
+      <static>true</static>
+      <pose>-0.9 -0.9 0.25 0 0 0</pose>
+      <link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.2</radius><length>0.5</length></cylinder></geometry></collision>
+        <visual name="v">
+          <geometry><cylinder><radius>0.2</radius><length>0.5</length></cylinder></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Orange</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== Small rotated crate on the east side ===== -->
+    <model name="crate">
+      <static>true</static>
+      <pose>1.3 -0.9 0.15 0 0 0.5</pose>
+      <link name="link">
+        <collision name="c"><geometry><box><size>0.3 0.3 0.3</size></box></geometry></collision>
+        <visual name="v">
+          <geometry><box><size>0.3 0.3 0.3</size></box></geometry>
+          <material><script><uri>file://media/materials/scripts/gazebo.material</uri><name>Gazebo/Red</name></script></material>
+        </visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
